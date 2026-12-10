@@ -2,7 +2,7 @@
  * =====================================================================
  *  Project : Student Grade Management System
  *  Course  : CS155 - Fall 2026 - Final Project
- *  Author  : Mohammad Tanha
+ *  Author  : Mohammad Arfatul Islam Tanha (Group 4)
  *
  *  Description:
  *    A menu-driven console program that stores student names and
