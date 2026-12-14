@@ -2,8 +2,8 @@
  * =====================================================================
  *  Project : Student Grade Management System
  *  Course  : CS155 - Fall 2026 - Final Project
- *  Authors : Mohammad Arfatul Islam Tanha, Bryce Wheetley,
- *            Kourtney Stewart, Anna Ernst, Abdulaziz M Y A Gholoum
+ *  Group members: Mohammad Arfatul Islam Tanha, Bryce Wheetley,
+ *            Kourtney Stewart, Abdulaziz M Y A Gholoum
  *            (Group 4)
  *
  *  Description:
@@ -22,7 +22,7 @@
  *    - Maximum of 50 students
  *    - Grades must be in the range 0-100
  *    - Only 1D arrays are used (no ArrayList, HashMap, or database)
- *    - All user input is validated so the program never crashes
+ *    - Invalid entries and closed input are handled gracefully
  * =====================================================================
  */
 
@@ -32,12 +32,13 @@ public class StudentGradeManagementSystem {
 
     // ----- Constants -----
     static final int MAX_STUDENTS = 50;   // the most students we can store
-    static final int MIN_GRADE = 0;       // lowest allowed grade
-    static final int MAX_GRADE = 100;     // highest allowed grade
+    static final double MIN_GRADE = 0.0;       // lowest allowed grade
+    static final double MAX_GRADE = 100.0; // highest allowed grade
+    static final int DECIMAL_PLACES = 2;
 
     // ----- Parallel 1D arrays that hold all student data -----
     static String[] studentNames = new String[MAX_STUDENTS];
-    static int[] studentGrades = new int[MAX_STUDENTS];
+    static double[] studentGrades = new double[MAX_STUDENTS];
 
     // How many students are currently stored.
     // It is also the index where the NEXT student will be placed.
@@ -144,88 +145,113 @@ public class StudentGradeManagementSystem {
     /**
      * Option 1: Adds a new student and grade to the parallel arrays.
      * Checks that the list is not full, the name is not blank, the name
-     * is not already used, and the grade is a whole number from 0-100.
+     * is not already used, and the grade is a number from 0-100 (decimals allowed).
      */
+
     public static void addStudent() {
-        // Stop early if there is no room left in the arrays
-        if (studentCount == MAX_STUDENTS) {
-            System.out.println("Cannot add more students. The maximum of "
-                    + MAX_STUDENTS + " students has been reached.");
+        // Checks if the student limit has been reached
+        if (studentCount >= MAX_STUDENTS) {
+            System.out.println("Cannot add more students. The limit of 50 has been reached.");
             return;
         }
 
-        // ---- Read and validate the name ----
-        String name = "";
-        while (name.isEmpty()) {
-            System.out.print("Enter student name: ");
-            name = readLine().trim();
-            if (name.isEmpty()) {
-                System.out.println("Invalid name! Name cannot be empty.");
-            }
-        }
+        String name = getStudentName();
 
-        // Do not allow two students with the same name, otherwise
-        // searching by name would be ambiguous
+        // Checks if the student already exists
         if (findStudentIndex(name) != -1) {
             System.out.println("A student named " + name + " already exists.");
             return;
         }
 
-        // ---- Read and validate the grade ----
-        int grade = readValidGrade();
+        double grade = readValidGrade();
 
-        // ---- Store the data at the same index in both arrays ----
+        // Stores the name and grade in the parallel arrays
         studentNames[studentCount] = name;
         studentGrades[studentCount] = grade;
-        studentCount++; // one more student is now stored
+        studentCount++;
 
         System.out.println("Student added successfully.");
     }
 
+    private static String getStudentName() {
+        while (true) {
+            System.out.print("Enter student name: ");
+            String name = readLine().trim();
+
+            if (!name.isEmpty()) {
+                return name;
+            }
+
+            System.out.println("Invalid input! Name cannot be blank.");
+        }
+    }
+
     /**
-     * Asks for a grade and keeps asking until the user enters a whole
-     * number between 0 and 100.
+     * Asks for a grade and keeps asking until the user enters a
+     * number between 0 and 100. Rounds grades to two decimal places.
      *
      * @return a valid grade from 0 to 100
      */
-    public static int readValidGrade() {
+
+    public static double readValidGrade() {
         while (true) {
             System.out.print("Enter student grade: ");
-            String line = readLine().trim();
+            String text = readLine().trim();
+
+            double grade;
+
             try {
-                int grade = Integer.parseInt(line);
-                if (grade >= MIN_GRADE && grade <= MAX_GRADE) {
-                    return grade;
-                }
-                // A number, but outside 0-100 (e.g. 105 or -5)
-                System.out.println("Invalid grade! Please enter a value between 0 and 100.");
+                grade = Double.parseDouble(text);
             } catch (NumberFormatException e) {
-                // Not a whole number at all (e.g. "abc" or "8.5")
-                System.out.println("Invalid grade! Please enter a whole number between 0 and 100.");
+                System.out.println("Invalid input! Please enter a number.");
+                continue;
             }
+
+            if (grade >= MIN_GRADE && grade <= MAX_GRADE) {
+                return roundToPlaces(grade);
+            }
+
+            System.out.println("Invalid grade! Please enter a value between 0 and 100.");
         }
+    }
+
+    // Rounds grades to two decimal places
+    private static double roundToPlaces(double value) {
+        double factor = Math.pow(10, DECIMAL_PLACES);
+        return Math.round(value * factor) / factor;
     }
 
     /**
      * Option 2: Prints every stored student with their grade.
      */
+
     public static void displayAllStudents() {
+        // Checks if any students have been added
         if (studentCount == 0) {
             System.out.println("No students have been added yet.");
             return;
         }
 
         System.out.println("List of Students and Grades:");
-        // Only loop up to studentCount; the rest of the array is empty
+        System.out.println("------------------------------");
+
+        // Displays each student's name and grade
         for (int i = 0; i < studentCount; i++) {
             System.out.println(studentNames[i] + " - " + studentGrades[i]);
         }
+
+        // Displays the total number of students
+        System.out.println("------------------------------");
+        System.out.println("Total Students: " + studentCount);
+
     }
 
     /**
      * Option 3: Asks for a name and prints that student's grade.
      */
+
     public static void findStudentGrade() {
+        // Checks if there are students to search for
         if (studentCount == 0) {
             System.out.println("No students have been added yet.");
             return;
@@ -234,12 +260,22 @@ public class StudentGradeManagementSystem {
         System.out.print("Enter student name: ");
         String name = readLine().trim();
 
+        // Makes sure the user enters a name
+        while (name.isEmpty()) {
+            System.out.println("Invalid input! Name cannot be empty.");
+            System.out.print("Enter student name: ");
+            name = readLine().trim();
+        }
+
+        // Searches for the student's name
         int index = findStudentIndex(name);
+
         if (index == -1) {
             System.out.println("Student \"" + name + "\" was not found.");
+            System.out.println("Please check the spelling and try again.");
         } else {
-            // Use the stored spelling of the name for the output
-            System.out.println(studentNames[index] + "'s Grade: " + studentGrades[index]);
+            System.out.println(studentNames[index] + "'s Grade: "
+                + studentGrades[index]);
         }
     }
 
@@ -263,24 +299,22 @@ public class StudentGradeManagementSystem {
      * Option 4: Adds up all grades and divides by the number of
      * students to print the class average.
      */
+
     public static void calculateClassAverage() {
+        // Checks if any grades have been entered
         if (studentCount == 0) {
-            System.out.println("No students have been added yet.");
-            return;
+            System.out.println("No students available.");
+        } else {
+            double sum = 0;
+
+            // Adds all student grades together
+            for (int i = 0; i < studentCount; i++) {
+                sum += studentGrades[i];
+            }
+
+            double average = sum / studentCount;
+            System.out.println("Class Average: " + roundToPlaces(average));
         }
-
-        int sum = 0;
-        for (int i = 0; i < studentCount; i++) {
-            sum += studentGrades[i];
-        }
-
-        // Cast to double so 177 / 2 gives 88.5 instead of 88
-        double average = (double) sum / studentCount;
-
-        // Round to 2 decimal places (88.5 stays 88.5, 86.666... becomes 86.67)
-        average = Math.round(average * 100.0) / 100.0;
-
-        System.out.println("Class Average: " + average);
     }
 
     /**
@@ -288,29 +322,31 @@ public class StudentGradeManagementSystem {
      * the student with the lowest grade. If two students tie, the one
      * who was added first is shown.
      */
+
     public static void findHighestAndLowest() {
         if (studentCount == 0) {
-            System.out.println("No students have been added yet.");
-            return;
-        }
+            System.out.println("No students available.");
+        } else {
+            int highestIdx = 0;
+            int lowestIdx = 0;
 
-        // Start by assuming the first student is both highest and lowest
-        int highestIndex = 0;
-        int lowestIndex = 0;
+            // Finds the highest and lowest grades
+            for (int i = 1; i < studentCount; i++) {
+                if (studentGrades[i] > studentGrades[highestIdx]) {
+                    highestIdx = i;
+                }
 
-        // Compare every other student against the current best
-        for (int i = 1; i < studentCount; i++) {
-            if (studentGrades[i] > studentGrades[highestIndex]) {
-                highestIndex = i;
+                if (studentGrades[i] < studentGrades[lowestIdx]) {
+                    lowestIdx = i;
+                }
             }
-            if (studentGrades[i] < studentGrades[lowestIndex]) {
-                lowestIndex = i;
-            }
-        }
 
-        System.out.println("Highest Grade: " + studentNames[highestIndex]
-                + " - " + studentGrades[highestIndex]);
-        System.out.println("Lowest Grade: " + studentNames[lowestIndex]
-                + " - " + studentGrades[lowestIndex]);
+            System.out.println("Highest Grade: " + studentNames[highestIdx]
+                + " - " + studentGrades[highestIdx]);
+
+            System.out.println("Lowest Grade: " + studentNames[lowestIdx]
+                + " - " + studentGrades[lowestIdx]);
+
+        }
     }
 }
