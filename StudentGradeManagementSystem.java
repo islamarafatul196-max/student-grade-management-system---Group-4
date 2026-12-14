@@ -2,7 +2,9 @@
  * =====================================================================
  *  Project : Student Grade Management System
  *  Course  : CS155 - Fall 2026 - Final Project
- *  Author  : Mohammad Arfatul Islam Tanha (Group 4)
+ *  Authors : Mohammad Arfatul Islam Tanha, Bryce Wheetley,
+ *            Kourtney Stewart, Anna Ernst, Abdulaziz M Y A Gholoum
+ *            (Group 4)
  *
  *  Description:
  *    A menu-driven console program that stores student names and
@@ -88,6 +90,21 @@ public class StudentGradeManagementSystem {
     }
 
     /**
+     * Reads one line of keyboard input. If the input stream has closed
+     * (for example Ctrl+Z or Ctrl+D, or piped input that ran out), the
+     * program exits cleanly instead of throwing an exception.
+     *
+     * @return the line the user typed
+     */
+    static String readLine() {
+        if (!input.hasNextLine()) {
+            System.out.println("\nNo more input. Exiting the program.");
+            System.exit(0);
+        }
+        return input.nextLine();
+    }
+
+    /**
      * Prints the list of menu options.
      */
     public static void displayMenu() {
@@ -110,7 +127,7 @@ public class StudentGradeManagementSystem {
     public static int readMenuChoice() {
         while (true) {
             System.out.print("Enter your choice: ");
-            String line = input.nextLine().trim();
+            String line = readLine().trim();
             try {
                 int choice = Integer.parseInt(line);
                 if (choice >= 1 && choice <= 6) {
@@ -141,7 +158,7 @@ public class StudentGradeManagementSystem {
         String name = "";
         while (name.isEmpty()) {
             System.out.print("Enter student name: ");
-            name = input.nextLine().trim();
+            name = readLine().trim();
             if (name.isEmpty()) {
                 System.out.println("Invalid name! Name cannot be empty.");
             }
@@ -174,7 +191,7 @@ public class StudentGradeManagementSystem {
     public static int readValidGrade() {
         while (true) {
             System.out.print("Enter student grade: ");
-            String line = input.nextLine().trim();
+            String line = readLine().trim();
             try {
                 int grade = Integer.parseInt(line);
                 if (grade >= MIN_GRADE && grade <= MAX_GRADE) {
@@ -215,7 +232,7 @@ public class StudentGradeManagementSystem {
         }
 
         System.out.print("Enter student name: ");
-        String name = input.nextLine().trim();
+        String name = readLine().trim();
 
         int index = findStudentIndex(name);
         if (index == -1) {
